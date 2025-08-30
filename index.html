@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escape the Lab - Enhanced</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow: hidden;
+        }
+        
+        #game-container {
+            position: relative;
+            width: 800px;
+            background-color: #1e1e2e;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        #game-header {
+            padding: 15px 20px;
+            background-color: #2c2c4e;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #4a4a7d;
+        }
+        
+        #game-title {
+            color: #6df7e1;
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(109, 247, 225, 0.7);
+        }
+        
+        #score-display {
+            color: #fff;
+            font-size: 18px;
+            background-color: #3a3a5e;
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+        
+        #game-canvas-container {
+            position: relative;
+            width: 800px;
+            height: 500px;
+        }
+        
+        #game-canvas {
+            background-color: #25253e;
+            display: block;
+        }
+        
+        #controls {
+            padding: 15px 20px;
+            background-color: #2c2c4e;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 2px solid #4a4a7d;
+            color: #fff;
+        }
+        
+        .key {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #4a4a7d, #2c2c4e);
+            border-radius: 5px;
+            margin: 0 5px;
+            box-shadow: 0 4px 0 #1a1a2e;
+            font-weight: bold;
+        }
+        
+        #game-start-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(30, 30, 46, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+        
+        #start-title {
+            color: #6df7e1;
+            font-size: 48px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 15px rgba(109, 247, 225, 0.7);
+        }
+        
+        #start-button {
+            background: linear-gradient(135deg, #6df7e1, #2b8f7e);
+            color: #1e1e2e;
+            border: none;
+            padding: 15px 40px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 30px;
+            box-shadow: 0 0 20px rgba(109, 247, 225, 0.5);
+            transition: all 0.3s ease;
+        }
+        
+        #start-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(109, 247, 225, 0.7);
+        }
+        
+        #instructions {
+            color: #fff;
+            text-align: center;
+            max-width: 80%;
+            line-height: 1.6;
+            margin-top: 20px;
+        }
+        
+        #instructions h3 {
+            color: #6df7e1;
+            margin-bottom: 10px;
+        }
+        
+        #game-over-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(30, 30, 46, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            display: none;
+        }
+        
+        #game-over-title {
+            color: #ff7c7c;
+            font-size: 48px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 15px rgba(255, 124, 124, 0.7);
+        }
+        
+        #restart-button {
+            background: linear-gradient(135deg, #ff7c7c, #b21f1f);
+            color: #1e1e2e;
+            border: none;
+            padding: 15px 40px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 30px;
+            box-shadow: 0 0 20px rgba(255, 124, 124, 0.5);
+            transition: all 0.3s ease;
+        }
+        
+        #restart-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(255, 124, 124, 0.7);
+        }
+        
+        #victory-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(30, 30, 46, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            display: none;
+        }
+        
+        #victory-title {
+            color: #6df7e1;
+            font-size: 48px;
+            margin-bottom: 20px;
+            text-shadow: 0 0 15px rgba(109, 247, 225, 0.7);
+        }
+        
+        #victory-message {
+            color: #fff;
+            font-size: 24px;
+            margin-bottom: 30px;
+        }
+        
+        #next-level-button {
+            background: linear-gradient(135deg, #6df7e1, #2b8f7e);
+            color: #1e1e2e;
+            border: none;
+            padding: 15px 40px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 30px;
+            box-shadow: 0 0 20px rgba(109, 247, 225, 0.5);
+            transition: all 0.3s ease;
+        }
+        
+        #next-level-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(109, 247, 225, 0.7);
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        #message {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            color: #6df7e1;
+            font-size: 20px;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.8);
+            display: none;
+            z-index: 5;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div id="game-header">
+            <div id="game-title">ESCAPE THE LAB</div>
+            <div id="score-display">Cards: 0/3</div>
+        </div>
+        
+        <div id="game-canvas-container">
+            <canvas id="game-canvas" width="800" height="500"></canvas>
+            
+            <div id="message">Find and collect all key cards to unlock the exit!</div>
+            
+            <div id="game-start-screen">
+                <h1 id="start-title">ESCAPE THE LAB</h1>
+                <div id="instructions">
+                    <h3>How to Play</h3>
+                    <p>Collect all key cards to unlock the exit door while avoiding enemies and lasers.</p>
+                    <p>Use the arrow keys to move and jump. Push boxes to create paths and block lasers.</p>
+                    <p>Find all 3 key cards to unlock the exit door!</p>
+                </div>
+                <button id="start-button">START GAME</button>
+            </div>
+            
+            <div id="game-over-screen">
+                <h1 id="game-over-title">MISSION FAILED</h1>
+                <p id="game-over-message">You were caught by the lab security!</p>
+                <button id="restart-button">TRY AGAIN</button>
+            </div>
+            
+            <div id="victory-screen">
+                <h1 id="victory-title">ESCAPE SUCCESSFUL!</h1>
+                <p id="victory-message">You've collected all key cards and escaped the lab!</p>
+                <button id="next-level-button">NEXT LEVEL</button>
+            </div>
+        </div>
+        
+        <div id="controls">
+            <div>
+                <span>Move:</span>
+                <span class="key">←</span>
+                <span class="key">→</span>
+            </div>
+            <div>
+                <span>Jump:</span>
+                <span class="key">↑</span>
+            </div>
+            <div>
+                <span>Interact:</span>
+                <span class="key">SPACE</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Canvas setup
+            const canvas = document.getElementById('game-canvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Game state
+            let gameState = 'start'; // start, playing, gameOver, victory
+            let score = 0;
+            const totalKeyCards = 3;
+            
+            // UI elements
+            const startScreen = document.getElementById('game-start-screen');
+            const gameOverScreen = document.getElementById('game-over-screen');
+            const victoryScreen = document.getElementById('victory-screen');
+            const startButton = document.getElementById('start-button');
+            const restartButton = document.getElementById('restart-button');
+            const nextLevelButton = document.getElementById('next-level-button');
+            const scoreDisplay = document.getElementById('score-display');
+            const message = document.getElementById('message');
+            
+            // Game objects
+            let player = {
+                x: 100,
+                y: 400,
+                width: 30,
+                height: 50,
+                velocityX: 0,
+                velocityY: 0,
+                speed: 5,
+                jumpForce: 15,
+                isJumping: false,
+                color: '#6df7e1',
+                facing: 1 // 1 for right, -1 for left
+            };
+            
+            let platforms = [
+                { x: 0, y: 470, width: 800, height: 30, color: '#4a4a7d' }, // ground
+                { x: 100, y: 350, width: 150, height: 20, color: '#4a4a7d' },
+                { x: 300, y: 300, width: 100, height: 20, color: '#4a4a7d' },
+                { x: 500, y: 250, width: 150, height: 20, color: '#4a4a7d' },
+                { x: 650, y: 350, width: 150, height: 20, color: '#4a4a7d' },
+                { x: 200, y: 200, width: 100, height: 20, color: '#4a4a7d' }
+            ];
+            
+            let movingPlatforms = [
+                { x: 200, y: 150, width: 100, height: 20, color: '#7a4a7d', direction: 1, speed: 2, minX: 200, maxX: 400 }
+            ];
+            
+            let boxes = [
+                { x: 350, y: 280, width: 30, height: 30, color: '#ff9e3b', canPush: true },
+                { x: 600, y: 230, width: 30, height: 30, color: '#ff9e3b', canPush: true },
+                { x: 220, y: 180, width: 30, height: 30, color: '#ff9e3b', canPush: true }
+            ];
+            
+            let keyCards = [
+                { x: 150, y: 320, width: 20, height: 25, color: '#ffeb57', collected: false },
+                { x: 550, y: 220, width: 20, height: 25, color: '#ffeb57', collected: false },
+                { x: 700, y: 320, width: 20, height: 25, color: '#ffeb57', collected: false }
+            ];
+            
+            let exitDoor = {
+                x: 750,
+                y: 420,
+                width: 30,
+                height: 50,
+                color: '#ff5252',
+                isLocked: true,
+                isOpen: false
+            };
+            
+            let enemies = [
+                {
+                    x: 400,
+                    y: 440,
+                    width: 40,
+                    height: 30,
+                    color: '#ff7c7c',
+                    speed: 2,
+                    direction: 1,
+                    patrolMin: 300,
+                    patrolMax: 600
+                },
+                {
+                    x: 200,
+                    y: 440,
+                    width: 40,
+                    height: 30,
+                    color: '#ff7c7c',
+                    speed: 3,
+                    direction: 1,
+                    patrolMin: 100,
+                    patrolMax: 300
+                }
+            ];
+            
+            let lasers = [
+                {
+                    x: 400,
+                    y: 200,
+                    width: 5,
+                    height: 150,
+                    color: '#ff5252',
+                    isOn: true,
+                    blinkInterval: null
+                },
+                {
+                    x: 600,
+                    y: 200,
+                    width: 5,
+                    height: 150,
+                    color: '#ff5252',
+                    isOn: true,
+                    blinkInterval: null
+                }
+            ];
+            
+            // Initialize laser blinking
+            function initLasers() {
+                lasers.forEach((laser, index) => {
+                    if (laser.blinkInterval) {
+                        clearInterval(laser.blinkInterval);
+                    }
+                    laser.blinkInterval = setInterval(() => {
+                        laser.isOn = !laser.isOn;
+                    }, 1000 + index * 500);
+                });
+            }
+            
+            // Key state tracking
+            const keys = {
+                ArrowLeft: false,
+                ArrowRight: false,
+                ArrowUp: false,
+                ' ': false
+            };
+            
+            // Event listeners
+            window.addEventListener('keydown', (e) => {
+                if (keys.hasOwnProperty(e.key)) {
+                    keys[e.key] = true;
+                    
+                    // Update player facing direction
+                    if (e.key === 'ArrowLeft') player.facing = -1;
+                    if (e.key === 'ArrowRight') player.facing = 1;
+                }
+            });
+            
+            window.addEventListener('keyup', (e) => {
+                if (keys.hasOwnProperty(e.key)) {
+                    keys[e.key] = false;
+                }
+            });
+            
+            startButton.addEventListener('click', startGame);
+            restartButton.addEventListener('click', restartGame);
+            nextLevelButton.addEventListener('click', nextLevel);
+            
+            function startGame() {
+                gameState = 'playing';
+                startScreen.style.display = 'none';
+                initLasers();
+                
+                // Show initial message
+                message.style.display = 'block';
+                setTimeout(() => {
+                    message.style.display = 'none';
+                }, 3000);
+                
+                gameLoop();
+            }
+            
+            function restartGame() {
+                // Reset game state
+                player.x = 100;
+                player.y = 400;
+                player.velocityX = 0;
+                player.velocityY = 0;
+                player.facing = 1;
+                
+                score = 0;
+                scoreDisplay.textContent = `Cards: ${score}/${totalKeyCards}`;
+                
+                // Reset key cards
+                keyCards.forEach(card => {
+                    card.collected = false;
+                });
+                
+                // Reset enemies
+                enemies[0].x = 400;
+                enemies[0].direction = 1;
+                
+                enemies[1].x = 200;
+                enemies[1].direction = 1;
+                
+                // Reset boxes
+                boxes[0].x = 350;
+                boxes[0].y = 280;
+                
+                boxes[1].x = 600;
+                boxes[1].y = 230;
+                
+                boxes[2].x = 220;
+                boxes[2].y = 180;
+                
+                // Reset door
+                exitDoor.isLocked = true;
+                exitDoor.isOpen = false;
+                exitDoor.color = '#ff5252';
+                
+                gameState = 'playing';
+                gameOverScreen.style.display = 'none';
+                initLasers();
+                gameLoop();
+            }
+            
+            function nextLevel() {
+                // This would load a more complex level in a real game
+                victoryScreen.style.display = 'none';
+                restartGame();
+            }
+            
+            function checkCollision(obj1, obj2) {
+                return obj1.x < obj2.x + obj2.width &&
+                       obj1.x + obj1.width > obj2.x &&
+                       obj1.y < obj2.y + obj2.height &&
+                       obj1.y + obj1.height > obj2.y;
+            }
+            
+            function showMessage(text, duration = 2000) {
+                message.textContent = text;
+                message.style.display = 'block';
+                setTimeout(() => {
+                    message.style.display = 'none';
+                }, duration);
+            }
+            
+            function update() {
+                if (gameState !== 'playing') return;
+                
+                // Apply gravity
+                player.velocityY += 0.8;
+                
+                // Handle input
+                if (keys.ArrowLeft) {
+                    player.velocityX = -player.speed;
+                } else if (keys.ArrowRight) {
+                    player.velocityX = player.speed;
+                } else {
+                    player.velocityX = 0;
+                }
+                
+                if (keys.ArrowUp && !player.isJumping) {
+                    player.velocityY = -player.jumpForce;
+                    player.isJumping = true;
+                }
+                
+                // Update player position
+                player.x += player.velocityX;
+                player.y += player.velocityY;
+                
+                // Check platform collisions
+                let onGround = false;
+                
+                platforms.forEach(platform => {
+                    if (player.x < platform.x + platform.width &&
+                        player.x + player.width > platform.x &&
+                        player.y + player.height > platform.y &&
+                        player.y + player.height < platform.y + platform.height / 2 &&
+                        player.velocityY > 0) {
+                        player.y = platform.y - player.height;
+                        player.velocityY = 0;
+                        player.isJumping = false;
+                        onGround = true;
+                    }
+                });
+                
+                // Check moving platform collisions
+                movingPlatforms.forEach(platform => {
+                    // Update moving platform
+                    platform.x += platform.speed * platform.direction;
+                    if (platform.x <= platform.minX || platform.x + platform.width >= platform.maxX) {
+                        platform.direction *= -1;
+                    }
+                    
+                    if (player.x < platform.x + platform.width &&
+                        player.x + player.width > platform.x &&
+                        player.y + player.height > platform.y &&
+                        player.y + player.height < platform.y + platform.height / 2 &&
+                        player.velocityY > 0) {
+                        player.y = platform.y - player.height;
+                        player.velocityY = 0;
+                        player.isJumping = false;
+                        onGround = true;
+                        // Move player with platform
+                        player.x += platform.speed * platform.direction;
+                    }
+                });
+                
+                if (!onGround && player.y < canvas.height - player.height) {
+                    player.isJumping = true;
+                }
+                
+                // Boundary checks
+                if (player.x < 0) player.x = 0;
+                if (player.x + player.width > canvas.width) player.x = canvas.width - player.width;
+                if (player.y < 0) player.y = 0;
+                if (player.y + player.height > canvas.height) {
+                    player.y = canvas.height - player.height;
+                    player.velocityY = 0;
+                    player.isJumping = false;
+                }
+                
+                // Update box positions and check collisions
+                boxes.forEach(box => {
+                    // Check if player is pushing the box
+                    if (checkCollision(player, box)) {
+                        if (keys.ArrowRight && player.x + player.width > box.x && player.facing > 0) {
+                            box.x += player.speed * 0.5;
+                        } else if (keys.ArrowLeft && player.x < box.x + box.width && player.facing < 0) {
+                            box.x -= player.speed * 0.5;
+                        }
+                    }
+                    
+                    // Box boundary checks
+                    if (box.x < 0) box.x = 0;
+                    if (box.x + box.width > canvas.width) box.x = canvas.width - box.width;
+                    
+                    // Box platform collisions
+                    let boxOnGround = false;
+                    platforms.forEach(platform => {
+                        if (box.x < platform.x + platform.width &&
+                            box.x + box.width > platform.x &&
+                            box.y + box.height > platform.y &&
+                            box.y + box.height < platform.y + platform.height / 2) {
+                            box.y = platform.y - box.height;
+                            boxOnGround = true;
+                        }
+                    });
+                    
+                    movingPlatforms.forEach(platform => {
+                        if (box.x < platform.x + platform.width &&
+                            box.x + box.width > platform.x &&
+                            box.y + box.height > platform.y &&
+                            box.y + box.height < platform.y + platform.height / 2) {
+                            box.y = platform.y - box.height;
+                            boxOnGround = true;
+                            // Move box with platform
+                            box.x += platform.speed * platform.direction;
+                        }
+                    });
+                    
+                    if (!boxOnGround) {
+                        box.y += 5; // Box gravity
+                    }
+                });
+                
+                // Update enemies
+                enemies.forEach(enemy => {
+                    enemy.x += enemy.speed * enemy.direction;
+                    
+                    if (enemy.x <= enemy.patrolMin || enemy.x + enemy.width >= enemy.patrolMax) {
+                        enemy.direction *= -1;
+                    }
+                    
+                    // Check if enemy catches player
+                    if (checkCollision(player, enemy)) {
+                        gameState = 'gameOver';
+                        gameOverScreen.style.display = 'flex';
+                    }
+                });
+                
+                // Check laser collisions
+                lasers.forEach(laser => {
+                    if (laser.isOn && checkCollision(player, laser)) {
+                        gameState = 'gameOver';
+                        gameOverScreen.style.display = 'flex';
+                    }
+                });
+                
+                // Check key card collection
+                keyCards.forEach(card => {
+                    if (!card.collected && checkCollision(player, card)) {
+                        card.collected = true;
+                        score++;
+                        scoreDisplay.textContent = `Cards: ${score}/${totalKeyCards}`;
+                        
+                        if (score === totalKeyCards) {
+                            exitDoor.isLocked = false;
+                            exitDoor.color = '#6df7e1';
+                            showMessage("Exit door unlocked! Head to the right to escape!");
+                        } else {
+                            showMessage(`Key card collected! ${totalKeyCards - score} remaining.`);
+                        }
+                    }
+                });
+                
+                // Check exit door collision
+                if (checkCollision(player, exitDoor)) {
+                    if (!exitDoor.isLocked) {
+                        gameState = 'victory';
+                        victoryScreen.style.display = 'flex';
+                    } else {
+                        showMessage("The exit is locked! Find all key cards first.");
+                    }
+                }
+            }
+            
+            function draw() {
+                // Clear canvas
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Draw background with grid pattern for lab floor
+                ctx.fillStyle = '#25253e';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Draw grid pattern
+                ctx.strokeStyle = '#3a3a5e';
+                ctx.lineWidth = 1;
+                for (let x = 0; x < canvas.width; x += 40) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, 0);
+                    ctx.lineTo(x, canvas.height);
+                    ctx.stroke();
+                }
+                for (let y = 0; y < canvas.height; y += 40) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(canvas.width, y);
+                    ctx.stroke();
+                }
+                
+                // Draw platforms
+                platforms.forEach(platform => {
+                    ctx.fillStyle = platform.color;
+                    ctx.fillRect(platform.x, platform.y, platform.width, platform.height);
+                    
+                    // Add platform details
+                    ctx.strokeStyle = '#5a5a9e';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(platform.x, platform.y, platform.width, platform.height);
+                });
+                
+                // Draw moving platforms
+                movingPlatforms.forEach(platform => {
+                    ctx.fillStyle = platform.color;
+                    ctx.fillRect(platform.x, platform.y, platform.width, platform.height);
+                    
+                    // Add moving platform details
+                    ctx.strokeStyle = '#8a5a9e';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(platform.x, platform.y, platform.width, platform.height);
+                    
+                    // Draw arrows to indicate movement
+                    ctx.fillStyle = '#fff';
+                    if (platform.direction > 0) {
+                        ctx.beginPath();
+                        ctx.moveTo(platform.x + 10, platform.y + 10);
+                        ctx.lineTo(platform.x + 20, platform.y + 5);
+                        ctx.lineTo(platform.x + 20, platform.y + 15);
+                        ctx.closePath();
+                        ctx.fill();
+                        
+                        ctx.beginPath();
+                        ctx.moveTo(platform.x + platform.width - 10, platform.y + 10);
+                        ctx.lineTo(platform.x + platform.width - 20, platform.y + 5);
+                        ctx.lineTo(platform.x + platform.width - 20, platform.y + 15);
+                        ctx.closePath();
+                        ctx.fill();
+                    } else {
+                        ctx.beginPath();
+                        ctx.moveTo(platform.x + platform.width - 10, platform.y + 10);
+                        ctx.lineTo(platform.x + platform.width - 20, platform.y + 5);
+                        ctx.lineTo(platform.x + platform.width - 20, platform.y + 15);
+                        ctx.closePath();
+                        ctx.fill();
+                        
+                        ctx.beginPath();
+                        ctx.moveTo(platform.x + 10, platform.y + 10);
+                        ctx.lineTo(platform.x + 20, platform.y + 5);
+                        ctx.lineTo(platform.x + 20, platform.y + 15);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                });
+                
+                // Draw boxes
+                boxes.forEach(box => {
+                    ctx.fillStyle = box.color;
+                    ctx.fillRect(box.x, box.y, box.width, box.height);
+                    
+                    // Draw box details
+                    ctx.fillStyle = '#ff7d0b';
+                    ctx.fillRect(box.x + 5, box.y + 5, box.width - 10, box.height - 10);
+                    
+                    // Draw box handles
+                    ctx.fillStyle = '#1e1e2e';
+                    ctx.fillRect(box.x + 10, box.y + 7, 4, 4);
+                    ctx.fillRect(box.x + box.width - 14, box.y + 7, 4, 4);
+                    ctx.fillRect(box.x + 10, box.y + box.height - 11, 4, 4);
+                    ctx.fillRect(box.x + box.width - 14, box.y + box.height - 11, 4, 4);
+                });
+                
+                // Draw key cards
+                keyCards.forEach(card => {
+                    if (!card.collected) {
+                        ctx.fillStyle = card.color;
+                        ctx.fillRect(card.x, card.y, card.width, card.height);
+                        
+                        // Draw card details
+                        ctx.fillStyle = '#1e1e2e';
+                        ctx.fillRect(card.x + 5, card.y + 8, card.width - 10, card.height - 16);
+                        
+                        // Draw glowing effect
+                        ctx.shadowColor = card.color;
+                        ctx.shadowBlur = 10;
+                        ctx.fillStyle = card.color;
+                        ctx.globalAlpha = 0.5;
+                        ctx.fillRect(card.x - 5, card.y - 5, card.width + 10, card.height + 10);
+                        ctx.globalAlpha = 1.0;
+                        ctx.shadowBlur = 0;
+                    }
+                });
+                
+                // Draw exit door
+                ctx.fillStyle = exitDoor.color;
+                ctx.fillRect(exitDoor.x, exitDoor.y, exitDoor.width, exitDoor.height);
+                
+                // Draw door details
+                ctx.fillStyle = '#1e1e2e';
+                ctx.fillRect(exitDoor.x + 5, exitDoor.y + 5, exitDoor.width - 10, exitDoor.height - 10);
+                
+                if (exitDoor.isLocked) {
+                    ctx.fillStyle = '#ff5252';
+                    ctx.fillRect(exitDoor.x + 12, exitDoor.y + 15, 6, 20);
+                    
+                    // Draw lock icon
+                    ctx.beginPath();
+                    ctx.arc(exitDoor.x + 15, exitDoor.y + 20, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.fillStyle = '#6df7e1';
+                    ctx.fillRect(exitDoor.x + 12, exitDoor.y + 15, 6, 20);
+                    
+                    // Draw unlock icon
+                    ctx.beginPath();
+                    ctx.arc(exitDoor.x + 15, exitDoor.y + 20, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Draw open door effect
+                    ctx.fillStyle = '#3a3a5e';
+                    ctx.globalAlpha = 0.7;
+                    ctx.fillRect(exitDoor.x + 5, exitDoor.y + 5, 5, exitDoor.height - 10);
+                    ctx.globalAlpha = 1.0;
+                }
+                
+                // Draw lasers
+                lasers.forEach(laser => {
+                    if (laser.isOn) {
+                        ctx.fillStyle = laser.color;
+                        ctx.fillRect(laser.x, laser.y, laser.width, laser.height);
+                        
+                        // Draw laser light effect
+                        const gradient = ctx.createRadialGradient(
+                            laser.x + laser.width/2, 
+                            laser.y + laser.height/2, 
+                            0,
+                            laser.x + laser.width/2, 
+                            laser.y + laser.height/2, 
+                            50
+                        );
+                        gradient.addColorStop(0, 'rgba(255, 82, 82, 0.8)');
+                        gradient.addColorStop(1, 'rgba(255, 82, 82, 0)');
+                        
+                        ctx.fillStyle = gradient;
+                        ctx.fillRect(laser.x - 45, laser.y, 100, laser.height);
+                        
+                        // Draw laser emitter
+                        ctx.fillStyle = '#333';
+                        ctx.fillRect(laser.x - 10, laser.y - 10, 25, 10);
+                    }
+                });
+                
+                // Draw enemies
+                enemies.forEach(enemy => {
+                    ctx.fillStyle = enemy.color;
+                    ctx.fillRect(enemy.x, enemy.y, enemy.width, enemy.height);
+                    
+                    // Draw enemy eyes
+                    ctx.fillStyle = '#1e1e2e';
+                    ctx.fillRect(enemy.x + 8, enemy.y + 8, 6, 6);
+                    ctx.fillRect(enemy.x + enemy.width - 14, enemy.y + 8, 6, 6);
+                    
+                    // Draw enemy mouth
+                    ctx.fillRect(enemy.x + 10, enemy.y + 20, enemy.width - 20, 3);
+                    
+                    // Draw patrol path
+                    ctx.strokeStyle = 'rgba(255, 124, 124, 0.3)';
+                    ctx.setLineDash([5, 5]);
+                    ctx.beginPath();
+                    ctx.moveTo(enemy.patrolMin, enemy.y + enemy.height + 5);
+                    ctx.lineTo(enemy.patrolMax, enemy.y + enemy.height + 5);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                });
+                
+                // Draw player
+                ctx.fillStyle = player.color;
+                ctx.fillRect(player.x, player.y, player.width, player.height);
+                
+                // Draw player details
+                ctx.fillStyle = '#1e1e2e';
+                
+                // Draw eyes
+                if (player.facing > 0) {
+                    ctx.fillRect(player.x + 20, player.y + 10, 8, 8);
+                    ctx.fillRect(player.x + 8, player.y + 10, 4, 4);
+                } else {
+                    ctx.fillRect(player.x + 2, player.y + 10, 8, 8);
+                    ctx.fillRect(player.x + 18, player.y + 10, 4, 4);
+                }
+                
+                // Draw mouth
+                ctx.fillRect(player.x + 10, player.y + 30, player.width - 20, 4);
+            }
+            
+            function gameLoop() {
+                if (gameState === 'playing') {
+                    update();
+                    draw();
+                    requestAnimationFrame(gameLoop);
+                }
+            }
+            
+            // Initial draw on start screen
+            draw();
+        });
+    </script>
+</body>
+</html>
